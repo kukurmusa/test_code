@@ -1,0 +1,55 @@
+## Winner — Stellantis (STLAM IM, 06 Feb 2026)
+
+**The Setup**
+- 10 articles all from Source Rank 1 sources — Benzinga, ABC News, BNN Bloomberg, CNN, Bloomberg Law. Highest quality news flow possible
+- All covering the same coordinated negative story — business reset, EUR70B writedowns, dividend suspension, net loss forecast for H2 2025
+- RP Sentiment -0.580, LLM Sentiment -0.800, Market Moving 0.9 — every signal aligned and at near maximum bearish conviction
+
+**Why the Model Predicted Down**
+- Biggest SHAP driver was `combined_signal` at -0.09 — raw sentiment composite strongly negative
+- `today_sent_surprise_x_count` at -0.05 — Stellantis receiving coordinated negative burst well below its own recent baseline
+- `count_surprise` and `ntc_frac` both contributing — elevated article volume arriving early in session with maximum runway to close
+- `time_of_day` = 45 mins — article arrived very early, 91% of session remaining for drift to play out
+- Volatility pushed back slightly (+0.01) — high vol stock, some dampening — but overridden by everything else
+
+**The Outcome**
+- Predicted -44 bps, realised -865 bps — direction completely correct, magnitude massively understated
+- Model is calibrated for typical drift, not tail events — this was a genuine shock
+- Price chart confirms: sharp drop from open, drift persisted all day with only small mid-session reversion
+- Net of 3.5 bps spread cost, short position returned approximately -861 bps
+
+**The Key Message**
+The signal worked because this was textbook news intensity — not one analyst note but ten simultaneous tier-1 sources all covering the same catastrophic event. The model identified the abnormality of the news flow, not just the sentiment score. Raw `combined_signal` alone contributed -0.09 but the surprise interaction features added another -0.09 on top — the coordinated burst is what made this trade.
+
+---
+
+## Loser — Bayer (BAYN GY, 18 Feb 2026)
+
+**The Setup**
+- 13 articles, mix of Source Rank 1 and 2 — Bloomberg Law, CBS News, MT Newswires, Benzinga alongside Yahoo Finance, Nasdaq, International Business Times
+- Coverage of $7.25B Roundup settlement — superficially negative (large cash outflow) but fundamentally ambiguous
+- RP Sentiment -0.370, LLM Sentiment -0.600, Market Moving 0.8 — model read this as bearish
+- Predicted -37 bps, realised **+272 bps** — wrong direction by 309 bps
+
+**Why the Model Got It Wrong**
+- `count_surprise` = 3 was the single biggest SHAP driver at -0.14 — 3x normal article volume. Model treated this as mean reversion signal, but in this case high volume reflected genuine market-moving settlement news
+- `today_sent_surprise_x_count` = -11.924 — extremely negative interaction, amplifying the bearish call
+- Prediction generated between 11am-12pm (time_of_day = 181 mins) — stock had already sold off sharply intraday and model predicted continuation. Instead, strong recovery into close
+
+**The Fundamental Problem — Ambiguous News**
+The settlement headlines are genuinely mixed. Some read bearish — "Cash Flow to Turn Negative", "Skepticism", "Investors Sour on Deal". But others read bullish — "Surges 6.0%", "surprising move". The market ultimately read this as **uncertainty removal** — a large but finite liability settled vs years of open-ended litigation risk. The LLM and RavenPack both scored it negative on the words, but the market reaction was positive. The model had no way to know the market would interpret settlement as a positive resolution.
+
+**Price Chart Tells the Story**
+- Open around 48, spike up early (market initially positive)
+- Sharp drop to ~44 around 11am-12pm when prediction was generated
+- Model saw the intraday drop and predicted continuation
+- Strong recovery to ~46 into close — prediction window was at the worst point of the day
+
+**What This Reveals About Model Limitations**
+- Legal/litigation settlement news is inherently ambiguous — negative sentiment words but potentially positive market interpretation
+- Model doesn't understand narrative context, only sentiment scores
+- Timing of prediction matters enormously — predicting at 11am after a 4-point intraday drop is very different from predicting at open
+- High `count_surprise` (3x normal) correctly flagged abnormal news day but model assumed mean reversion when market was actually processing genuine new information
+
+**The Honest Message to Clients**
+This is a known failure mode — the model struggles with news that sounds negative linguistically but is structurally positive for the company (liability removal, strategic restructuring completion, asset disposals). These cases require understanding corporate finance context that pure sentiment scores miss. One mitigation is to filter out litigation/legal settlement event types, or build a separate classifier for event type before applying the sentiment model.
